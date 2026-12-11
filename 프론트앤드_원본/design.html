@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build — 커뮤니티 Q&amp;A &amp; AI 어시스턴트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Grounds */
+      --bg-sheet: #ffffff;
+      --bg-board: #fafafa;
+      --bg-answer: #fbfafc;
+      --bg-chip: #f3f4f6;
+
+      /* Ink */
+      --ink-primary: #111111;
+      --ink-black: #000000;
+      --ink-body: #1f2937;
+      --ink-secondary: #6b7280;
+      --ink-muted: #9ca3af;
+      --ink-subtle: #d1d5db;
+
+      /* Hairlines */
+      --border-subtle: #f5f5f5;
+      --border-board: #eeeeee;
+      --border-default: #e5e7eb;
+
+      /* Warm accents */
+      --accent-summary-bg: #f5efe3;
+      --accent-summary-ink: #a1620f;
+      --accent-agent-bg: #fffbeb;
+      --accent-agent-border: #fde68a;
+      --accent-agent-ink: #d97706;
+
+      /* Error */
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-ink: #b91c1c;
+
+      /* Typography */
+      --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Radii */
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 20px;
+      --radius-summary: 24px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg-sheet);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 25px 64px;
+      background-color: var(--bg-sheet);
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink-black);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Layout Container */
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Top Navigation */
+    .top-nav {
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 32px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      line-height: 24px;
+      font-weight: 600;
+      letter-spacing: -0.72px;
+      color: var(--ink-primary);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .beta-pill {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--ink-body);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-pill);
+      padding: 3px 9px;
+      margin-left: 2px;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 400;
+      color: var(--ink-secondary);
+      transition: color 150ms ease;
+      padding: 6px 2px;
+    }
+
+    .nav-link:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-link.is-active {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .active-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--ink-black);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background-color: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--ink-black);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-sheet);
+      color: var(--ink-primary);
+      border-color: var(--border-default);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-board);
+      border-color: var(--ink-subtle);
+    }
+
+    .btn-soft {
+      background-color: var(--bg-chip);
+      color: var(--ink-primary);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background-color: var(--border-default);
+    }
+
+    .btn-summary {
+      background-color: var(--accent-summary-bg);
+      color: var(--accent-summary-ink);
+      border-radius: var(--radius-summary);
+      padding: 9px 18px;
+      font-weight: 500;
+    }
+
+    .btn-summary:hover:not(:disabled) {
+      background-color: #efe5d1;
+    }
+
+    .btn-summary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    /* Section Headers */
+    .view-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .view-title {
+      margin: 0;
+      font-size: 32px;
+      line-height: 38px;
+      font-weight: 600;
+      letter-spacing: -0.8px;
+      color: var(--ink-primary);
+    }
+
+    .view-subtitle {
+      margin: 8px 0 0;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+      transition: color 150ms ease;
+    }
+
+    .back-link:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Board Panel (Post List) */
+    .board-panel {
+      background-color: var(--bg-board);
+      border: 1px solid var(--border-board);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+
+    .board-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .tab-chip:hover {
+      color: var(--ink-primary);
+    }
+
+    .tab-chip.is-active {
+      color: var(--ink-primary);
+      border-color: var(--ink-primary);
+      background-color: var(--bg-sheet);
+    }
+
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .post-row {
+      display: block;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      transition: border-color 180ms ease;
+      animation: rowReveal 360ms ease both;
+    }
+
+    .post-row:hover {
+      border-color: var(--ink-subtle);
+    }
+
+    .post-row-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 500;
+      letter-spacing: -0.16px;
+      color: var(--ink-primary);
+    }
+
+    .post-row:hover .post-row-title {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--ink-muted);
+    }
+
+    .meta-dot {
+      color: var(--ink-subtle);
+      user-select: none;
+    }
+
+    .tag-list {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-secondary);
+      background-color: var(--bg-chip);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .mono-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    /* Post Detail */
+    .detail-card {
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .detail-title {
+      margin: 0 0 14px;
+      font-size: 26px;
+      line-height: 34px;
+      font-weight: 600;
+      letter-spacing: -0.6px;
+      color: var(--ink-primary);
+    }
+
+    .detail-body {
+      margin: 24px 0 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 16px;
+      line-height: 26px;
+      color: var(--ink-body);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .detail-actions {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* AI Result Cards */
+    .answer-card {
+      background-color: var(--bg-answer);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-top: 18px;
+      animation: cardReveal 360ms ease both;
+    }
+
+    .answer-label {
+      display: inline-block;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--ink-muted);
+      background-color: var(--bg-chip);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+
+    .answer-text {
+      margin: 0;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--ink-body);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .agent-box {
+      background-color: var(--accent-agent-bg);
+      border: 1px solid var(--accent-agent-border);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      color: var(--accent-agent-ink);
+      font-size: 14px;
+      line-height: 22px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      animation: cardReveal 360ms ease both;
+    }
+
+    .agent-section-label {
+      margin: 20px 0 10px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .tools-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tool-chip {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-secondary);
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+    }
+
+    .source-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .source-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--bg-answer);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      transition: border-color 150ms ease;
+    }
+
+    .source-row:hover {
+      border-color: var(--ink-subtle);
+    }
+
+    .source-title {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .source-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* Comments */
+    .comments-section {
+      background-color: var(--bg-board);
+      border: 1px solid var(--border-board);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+    }
+
+    .comments-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 18px;
+      font-size: 17px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      list-style: none;
+      margin: 0 0 24px;
+      padding: 0;
+    }
+
+    .comment-item {
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .comment-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .comment-author {
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .comment-body {
+      margin: 0;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-body);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Forms */
+    .form-card {
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .input, .textarea {
+      width: 100%;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--ink-primary);
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      transition: border-color 150ms ease;
+    }
+
+    .input::placeholder, .textarea::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .input:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--ink-primary);
+    }
+
+    .textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .textarea-sm {
+      min-height: 92px;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* Split layout for Write & Assistant */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .assistant-prompt-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .assistant-prompt-form .input {
+      font-size: 15px;
+      padding: 13px 16px;
+    }
+
+    .suggestion-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .suggestion-chip {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--ink-secondary);
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+
+    .suggestion-chip:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    /* States: Loading, Empty, Error */
+    .state-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 40px 20px;
+      color: var(--ink-muted);
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .empty-chip {
+      display: inline-block;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-secondary);
+      background-color: var(--border-default);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .error-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-ink);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 20px;
+      margin-bottom: 16px;
+    }
+
+    .loading-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 1.75px solid var(--border-default);
+      border-top-color: var(--ink-primary);
+      border-radius: 50%;
+      animation: spin 700ms linear infinite;
+      display: inline-block;
+    }
+
+    /* Motion */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes rowReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 150ms !important;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 0 16px 48px;
+      }
+
+      .top-nav {
+        height: auto;
+        padding: 18px 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+
+      .nav-group {
+        width: 100%;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .nav-links {
+        gap: 18px;
+      }
+
+      .nav-link {
+        font-size: 15px;
+      }
+
+      .view-title {
+        font-size: 24px;
+        line-height: 30px;
+      }
+
+      .board-panel, .comments-section {
+        padding: 18px 16px;
+      }
+
+      .post-row, .detail-card, .form-card {
+        padding: 18px 16px;
+      }
+
+      .assistant-prompt-form {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-nav">
+      <a href="#/posts" class="brand" aria-label="Build 홈으로 이동">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#111111"/>
+          <path d="M9 7.5H15.2C17.2 7.5 18.6 8.7 18.6 10.6C18.6 12 17.7 13.1 16.4 13.5C18.1 13.9 19.2 15.2 19.2 16.9C19.2 19.1 17.6 20.5 15.3 20.5H9V7.5ZM11.6 12.7H14.8C15.6 12.7 16.1 12.2 16.1 11.4C16.1 10.6 15.6 10 14.8 10H11.6V12.7ZM11.6 18H15C16 18 16.6 17.4 16.6 16.5C16.6 15.6 16 15 15 15H11.6V18Z" fill="#ffffff"/>
+        </svg>
+        <span>Build</span>
+        <span class="beta-pill">베타</span>
+      </a>
+
+      <nav class="nav-group" aria-label="주요 메뉴">
+        <div class="nav-links">
+          <a href="#/posts" class="nav-link" data-nav="posts">
+            <span class="active-dot" hidden></span>
+            <span>커뮤니티 Q&amp;A</span>
+          </a>
+          <a href="#/assistant" class="nav-link" data-nav="assistant">
+            <span class="active-dot" hidden></span>
+            <span>AI 어시스턴트</span>
+          </a>
+        </div>
+        <a href="#/write" class="btn btn-primary" data-nav="write">질문 작성</a>
+      </nav>
+    </header>
+
+    <main id="app" aria-live="polite"></main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         API LAYER (All fetch calls & USE_MOCK flag in one section)
+      ===================================================================== */
+      const USE_MOCK = true;
+      const API_BASE = '';
+
+      const MOCK_DB = {
+        nextId: 5,
+        posts: [
+          {
+            id: 1,
+            title: 'React Server Components에서 use client 디렉터리 구조는 어떻게 설정하나요?',
+            body: '프로젝트에서 RSC를 사용하면서 클라이언트 컴포넌트와 서버 컴포넌트를 구분하는 디렉터리 구조에 대해 궁금합니다.\n\napp 디렉터리 안에서 필요한 파일마다 use client를 붙이는 방식과 components 폴더를 따로 두어 분리하는 방식 중 어떤 것이 권장되는지, 그리고 각 방식의 장단점이 있다면 알려주세요.',
+            author: 'FrontendDev',
+            tags: 'React, RSC, Next.js',
+            created_at: '2026-04-12T09:48:00Z',
+            comments: [
+              {
+                author: 'ServerSideKim',
+                body: 'app/layout.tsx와 page.tsx는 기본적으로 서버 컴포넌트로 유지하고, 상태나 이벤트 핸들러가 필요한 말단 컴포넌트만 components/ 하위로 분리해 상단에 "use client"를 선언하는 방식을 권장합니다.',
+                created_at: '2026-04-12T10:02:00Z'
+              },
+              {
+                author: 'UIArchitect',
+                body: '공통 UI 컴포넌트는 components/ui에 두고, 특정 라우트에서만 쓰는 인터랙티브 컴포넌트는 해당 라우트 폴더 안의 _components 폴더에 두면 응집도가 높아집니다.',
+                created_at: '2026-04-12T10:15:00Z'
+              }
+            ]
+          },
+          {
+            id: 2,
+            title: 'TypeScript 5.8에서 V8 coverage 기반 타입 체크 속도 개선 설정 공유',
+            body: '최근 TypeScript 5.8로 업그레이드한 뒤 모노레포 환경에서 빌드 시간을 측정해 보니 이전 버전 대비 체감될 정도로 빨라졌습니다.\n\nturborepo와 함께 사용할 때 tsconfig의 incremental 옵션과 캐시 구성을 어떻게 맞추면 가장 효율적인지 경험을 나누고 싶습니다.',
+            author: 'TS_Lover',
+            tags: 'TypeScript, performance',
+            created_at: '2026-04-12T09:15:00Z',
+            comments: [
+              {
+                author: 'BuildMaster',
+                body: 'composite: true와 tsBuildInfoFile 경로를 패키지별로 분리해 두고 turborepo outputs에 포함시키면 캐시 적중률이 크게 올라갑니다.',
+                created_at: '2026-04-12T09:40:00Z'
+              }
+            ]
+          },
+          {
+            id: 3,
+            title: 'Next.js 15 middleware에서 edge runtime 제한사항과 대안 방안',
+            body: 'Next.js 15에서 미들웨어를 사용하면서 엣지 런타임 환경의 제한사항에 자주 부딪히고 있습니다.\n\nNode.js 전용 API를 직접 사용할 수 없어 특정 인증 라이브러리를 도입하기 어려운 상황인데, 실무에서 어떤 우회 방안을 사용하시는지 궁금합니다.',
+            author: 'WebDevPro',
+            tags: 'Next.js, middleware, edge',
+            created_at: '2026-04-12T08:30:00Z',
+            comments: []
+          },
+          {
+            id: 4,
+            title: 'Prisma 6에서 MySQL replication 설정 시 connection pool 최적화 방법',
+            body: '프로덕션 환경에서 read replica를 도입하면서 write 쿼리와 read 쿼리를 분리하려 합니다.\n\nconnection_limit과 pool_timeout 값을 트래픽 기준으로 어떻게 산정하는 것이 안전한지 조언 부탁드립니다.',
+            author: 'DataOps',
+            tags: 'Prisma, MySQL, database',
+            created_at: '2026-04-11T17:20:00Z',
+            comments: []
+          }
+        ]
+      };
+
+      function delay(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      async function requestJson(url, options) {
+        const res = await fetch(API_BASE + url, Object.assign({
+          headers: { 'Content-Type': 'application/json' }
+        }, options));
+        if (!res.ok) {
+          throw new Error('요청을 처리하지 못했습니다. (HTTP ' + res.status + ')');
+        }
+        return res.json();
+      }
+
+      const api = {
+        async getPosts() {
+          if (USE_MOCK) {
+            await delay(220);
+            return MOCK_DB.posts.map((p) => ({
+              id: p.id,
+              title: p.title,
+              author: p.author,
+              tags: p.tags,
+              created_at: p.created_at
+            }));
+          }
+          return requestJson('/api/posts', { method: 'GET' });
+        },
+
+        async getPost(id) {
+          if (USE_MOCK) {
+            await delay(200);
+            const post = MOCK_DB.posts.find((p) => String(p.id) === String(id));
+            if (!post) {
+              throw new Error('해당 질문을 찾을 수 없습니다.');
+            }
+            return {
+              id: post.id,
+              title: post.title,
+              body: post.body,
+              author: post.author,
+              tags: post.tags,
+              created_at: post.created_at,
+              comments: post.comments.map((c) => Object.assign({}, c))
+            };
+          }
+          return requestJson('/api/posts/' + encodeURIComponent(id), { method: 'GET' });
+        },
+
+        async createPost(payload) {
+          if (USE_MOCK) {
+            await delay(280);
+            const newPost = {
+              id: MOCK_DB.nextId++,
+              title: payload.title,
+              body: payload.body,
+              author: payload.author,
+              tags: payload.tags,
+              created_at: new Date().toISOString(),
+              comments: []
+            };
+            MOCK_DB.posts.unshift(newPost);
+            return newPost;
+          }
+          return requestJson('/api/posts', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+        },
+
+        async createComment(postId, payload) {
+          if (USE_MOCK) {
+            await delay(240);
+            const post = MOCK_DB.posts.find((p) => String(p.id) === String(postId));
+            if (!post) {
+              throw new Error('질문을 찾을 수 없습니다.');
+            }
+            const comment = {
+              author: payload.author,
+              body: payload.body,
+              created_at: new Date().toISOString()
+            };
+            post.comments.push(comment);
+            return comment;
+          }
+          return requestJson('/api/posts/' + encodeURIComponent(postId) + '/comments', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+        },
+
+        async askRag(question) {
+          if (USE_MOCK) {
+            await delay(420);
+            const q = question.toLowerCase();
+            const matched = MOCK_DB.posts.filter((p) => {
+              const hay = (p.title + ' ' + p.body + ' ' + p.tags).toLowerCase();
+              return q.split(/\s+/).some((word) => word.length > 1 && hay.includes(word));
+            });
+            const sources = (matched.length > 0 ? matched : MOCK_DB.posts.slice(0, 2)).slice(0, 3).map((p) => ({
+              id: p.id,
+              title: p.title
+            }));
+
+            let answer = '보드의 기존 질문과 답변을 바탕으로 정리한 내용입니다.\n\n';
+            if (q.includes('rsc') || q.includes('client') || q.includes('react')) {
+              answer += 'React Server Components(RSC)에서는 app/layout.tsx와 page.tsx를 서버 컴포넌트로 유지하고, 상태나 이벤트 핸들러가 필요한 말단 컴포넌트 상단에 "use client" 지시문을 선언하는 구조가 권장됩니다.\n\n공통 UI는 components/ui에, 특정 라우트 전용 컴포넌트는 해당 라우트 하위 _components 폴더에 배치하면 유지보수가 쉬워집니다.';
+            } else if (q.includes('prisma') || q.includes('mysql') || q.includes('pool')) {
+              answer += 'Prisma 6에서 MySQL replication을 구성할 때는 read/write 쿼리를 분리하고, 서버 인스턴스 수와 DB max_connections를 기준으로 connection_limit을 산정하는 것이 안전합니다.';
+            } else {
+              answer += '"' + question + '"에 대해 관련 게시물 ' + sources.length + '건을 참고했습니다.\n\n핵심 설정을 말단 단위로 분리하고, 공식 런타임 제약 사항과 캐시 전략을 함께 점검하는 것이 좋습니다. 자세한 사례는 아래 참고 질문에서 확인하실 수 있습니다.';
+            }
+
+            return { answer, sources };
+          }
+          return requestJson('/api/rag/ask', {
+            method: 'POST',
+            body: JSON.stringify({ question })
+          });
+        },
+
+        async runAgent(payload) {
+          if (USE_MOCK) {
+            await delay(460);
+            if (payload.request === 'summarize' && payload.post_id) {
+              const post = MOCK_DB.posts.find((p) => String(p.id) === String(payload.post_id));
+              const commentCount = post ? post.comments.length : 0;
+              return {
+                answer: post
+                  ? '질문 핵심: ' + post.title + '\n\n요약: ' + (commentCount > 0
+                    ? '등록된 ' + commentCount + '개의 답변을 종합하면, 서버와 클라이언트 책임을 명확히 분리하고 프로젝트 규모에 맞는 디렉터리 규칙을 일관되게 유지하는 것이 핵심 해결책입니다.'
+                    : '아직 등록된 답변이 없습니다. 질문의 맥락이 명확하므로 실행 환경이나 에러 로그를 추가하면 더 빠른 답변을 받을 수 있습니다.')
+                  : '게시물 내용을 요약할 수 없습니다.',
+                sources: post ? [{ id: post.id, title: post.title }] : [],
+                tools_used: ['fetch_post', 'summarize_thread']
+              };
+            }
+
+            const title = (payload.title || '').trim();
+            const body = (payload.body || '').trim();
+            const combined = (title + ' ' + body).toLowerCase();
+            const related = MOCK_DB.posts.filter((p) => {
+              const hay = (p.title + ' ' + p.tags).toLowerCase();
+              return combined.split(/\s+/).some((w) => w.length > 1 && hay.includes(w));
+            }).slice(0, 2);
+
+            const sources = (related.length > 0 ? related : MOCK_DB.posts.slice(0, 2)).map((p) => ({
+              id: p.id,
+              title: p.title
+            }));
+
+            const feedback = [];
+            if (title.length < 8) {
+              feedback.push('• 제목을 조금 더 구체적으로 작성하면 답변자가 주제를 빠르게 파악할 수 있습니다.');
+            } else {
+              feedback.push('• 제목이 명확하고 핵심 키워드가 잘 드러나 있습니다.');
+            }
+            if (body.length < 25) {
+              feedback.push('• 본문에 현재 시도한 코드나 기대 결과를 한두 문장 추가하면 더 정확한 답변을 받을 수 있습니다.');
+            } else {
+              feedback.push('• 질문 내용이 구체적이어서 바로 등록해도 좋습니다.');
+            }
+            feedback.push('• 유사한 기존 질문 ' + sources.length + '건을 찾았습니다. 등록 전 아래 목록을 참고해 보세요.');
+
+            return {
+              answer: feedback.join('\n'),
+              sources,
+              tools_used: ['analyze_draft', 'suggest_tags', 'search_similar_posts']
+            };
+          }
+          return requestJson('/api/agent/run', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+        }
+      };
+
+      /* =====================================================================
+         DOM HELPERS (Safe textContent only — never innerHTML with API data)
+      ===================================================================== */
+      const appEl = document.getElementById('app');
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function createArrowLeftIcon() {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', '14');
+        svg.setAttribute('height', '14');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.75');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', '19'); line.setAttribute('y1', '12');
+        line.setAttribute('x2', '5'); line.setAttribute('y2', '12');
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        poly.setAttribute('points', '12 19 5 12 12 5');
+        svg.append(line, poly);
+        return svg;
+      }
+
+      function formatDate(isoString) {
+        if (!isoString) return '';
+        const date = new Date(isoString);
+        if (Number.isNaN(date.getTime())) return String(isoString);
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mm = String(date.getMinutes()).padStart(2, '0');
+        return y + '.' + m + '.' + d + ' ' + hh + ':' + mm;
+      }
+
+      function parseTags(tagsString) {
+        if (!tagsString || typeof tagsString !== 'string') return [];
+        return tagsString.split(',').map((t) => t.trim()).filter(Boolean);
+      }
+
+      function createLoadingBox(message) {
+        const box = el('div', 'state-box');
+        const row = el('div', 'loading-dots');
+        row.append(el('span', 'spinner'), el('span', '', message || '불러오는 중입니다...'));
+        box.append(row);
+        return box;
+      }
+
+      function createEmptyBox(message) {
+        const box = el('div', 'state-box');
+        box.append(el('span', 'empty-chip', '데이터 없음'), el('span', '', message));
+        return box;
+      }
+
+      function createErrorBanner(message, onRetry) {
+        const banner = el('div', 'error-banner');
+        banner.setAttribute('role', 'alert');
+        banner.append(el('span', '', message || '오류가 발생했습니다.'));
+        if (onRetry) {
+          const btn = el('button', 'btn btn-secondary', '다시 시도');
+          btn.type = 'button';
+          btn.addEventListener('click', onRetry);
+          banner.append(btn);
+        }
+        return banner;
+      }
+
+      function createSourceList(sources) {
+        const ul = el('ul', 'source-list');
+        sources.forEach((src) => {
+          const li = el('li');
+          const link = el('a', 'source-row');
+          link.href = '#/posts/' + encodeURIComponent(src.id);
+          link.append(
+            el('span', 'source-title', src.title),
+            el('span', 'source-id', '#' + src.id)
+          );
+          li.append(link);
+          ul.append(li);
+        });
+        return ul;
+      }
+
+      /* =====================================================================
+         ROUTER
+      ===================================================================== */
+      function updateActiveNav(routeName) {
+        document.querySelectorAll('[data-nav]').forEach((link) => {
+          const isMatch = link.getAttribute('data-nav') === routeName;
+          link.classList.toggle('is-active', isMatch);
+          const dot = link.querySelector('.active-dot');
+          if (dot) dot.hidden = !isMatch;
+          if (isMatch) {
+            link.setAttribute('aria-current', 'page');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      function parseHash() {
+        const raw = window.location.hash || '#/posts';
+        const path = raw.replace(/^#/, '');
+        if (path === '' || path === '/' || path === '/posts') {
+          return { view: 'posts' };
+        }
+        const postMatch = path.match(/^\/posts\/([^/]+)$/);
+        if (postMatch) {
+          return { view: 'detail', id: decodeURIComponent(postMatch[1]) };
+        }
+        if (path === '/write') {
+          return { view: 'write' };
+        }
+        if (path === '/assistant') {
+          return { view: 'assistant' };
+        }
+        return { view: 'posts' };
+      }
+
+      function renderRoute() {
+        const route = parseHash();
+        appEl.replaceChildren();
+        window.scrollTo(0, 0);
+
+        if (route.view === 'posts') {
+          updateActiveNav('posts');
+          renderPostListView();
+        } else if (route.view === 'detail') {
+          updateActiveNav('posts');
+          renderPostDetailView(route.id);
+        } else if (route.view === 'write') {
+          updateActiveNav('write');
+          renderWriteView();
+        } else if (route.view === 'assistant') {
+          updateActiveNav('assistant');
+          renderAssistantView();
+        }
+      }
+
+      /* =====================================================================
+         VIEW 1: POST LIST (#/posts)
+      ===================================================================== */
+      let activeTagFilter = '전체';
+
+      async function renderPostListView() {
+        const section = el('section');
+        const header = el('div', 'view-header');
+        const titleWrap = el('div');
+        titleWrap.append(el('h1', 'view-title', '커뮤니티 Q&A'));
+        header.append(titleWrap);
+
+        const panel = el('div', 'board-panel');
+        const toolbar = el('div', 'board-toolbar');
+        const tabGroup = el('div', 'tab-group');
+        tabGroup.setAttribute('role', 'tablist');
+        tabGroup.setAttribute('aria-label', '태그 필터');
+
+        const contentArea = el('div');
+        contentArea.append(createLoadingBox('질문 목록을 불러오는 중입니다...'));
+
+        toolbar.append(tabGroup);
+        panel.append(toolbar, contentArea);
+        section.append(header, panel);
+        appEl.append(section);
+
+        try {
+          const posts = await api.getPosts();
+          const allTags = ['전체'];
+          posts.forEach((p) => {
+            parseTags(p.tags).forEach((t) => {
+              if (!allTags.includes(t) && allTags.length < 6) {
+                allTags.push(t);
+              }
+            });
+          });
+          if (!allTags.includes(activeTagFilter)) activeTagFilter = '전체';
+
+          function drawList() {
+            tabGroup.replaceChildren();
+            allTags.forEach((tag) => {
+              const btn = el('button', 'tab-chip' + (activeTagFilter === tag ? ' is-active' : ''));
+              btn.type = 'button';
+              btn.setAttribute('role', 'tab');
+              btn.setAttribute('aria-selected', String(activeTagFilter === tag));
+              if (activeTagFilter === tag) {
+                btn.append(el('span', 'active-dot'));
+              }
+              btn.append(el('span', '', tag));
+              btn.addEventListener('click', () => {
+                activeTagFilter = tag;
+                drawList();
+              });
+              tabGroup.append(btn);
+            });
+
+            contentArea.replaceChildren();
+            const filtered = activeTagFilter === '전체'
+              ? posts
+              : posts.filter((p) => parseTags(p.tags).includes(activeTagFilter));
+
+            if (filtered.length === 0) {
+              contentArea.append(createEmptyBox('등록된 질문이 없습니다.'));
+              return;
+            }
+
+            const ul = el('ul', 'post-list');
+            filtered.forEach((post, idx) => {
+              const li = el('li');
+              const row = el('a', 'post-row');
+              row.href = '#/posts/' + encodeURIComponent(post.id);
+              row.style.animationDelay = Math.min(idx * 50, 250) + 'ms';
+
+              row.append(el('h2', 'post-row-title', post.title));
+
+              const meta = el('div', 'post-meta');
+              meta.append(
+                el('span', '', post.author),
+                el('span', 'meta-dot', '·'),
+                el('span', '', formatDate(post.created_at))
+              );
+
+              const tags = parseTags(post.tags);
+              if (tags.length > 0) {
+                meta.append(el('span', 'meta-dot', '·'));
+                const tagList = el('span', 'tag-list');
+                tags.forEach((t) => tagList.append(el('span', 'tag-chip', t)));
+                meta.append(tagList);
+              }
+
+              row.append(meta);
+              li.append(row);
+              ul.append(li);
+            });
+
+            contentArea.append(ul);
+          }
+
+          drawList();
+        } catch (err) {
+          contentArea.replaceChildren(
+            createErrorBanner(err.message || '질문 목록을 불러오지 못했습니다.', renderPostListView)
+          );
+        }
+      }
+
+      /* =====================================================================
+         VIEW 2: POST DETAIL (#/posts/{id})
+      ===================================================================== */
+      async function renderPostDetailView(postId) {
+        const section = el('section');
+        const back = el('a', 'back-link');
+        back.href = '#/posts';
+        back.append(createArrowLeftIcon(), el('span', '', '목록으로'));
+
+        const container = el('div');
+        container.append(createLoadingBox('질문을 불러오는 중입니다...'));
+
+        section.append(back, container);
+        appEl.append(section);
+
+        async function loadDetail() {
+          container.replaceChildren(createLoadingBox('질문을 불러오는 중입니다...'));
+          try {
+            const post = await api.getPost(postId);
+            container.replaceChildren();
+
+            // Main Post Card
+            const card = el('article', 'detail-card');
+            card.append(el('h1', 'detail-title', post.title));
+
+            const meta = el('div', 'post-meta');
+            meta.append(
+              el('span', '', post.author),
+              el('span', 'meta-dot', '·'),
+              el('span', '', formatDate(post.created_at))
+            );
+            const tags = parseTags(post.tags);
+            if (tags.length > 0) {
+              meta.append(el('span', 'meta-dot', '·'));
+              const tagList = el('span', 'tag-list');
+              tags.forEach((t) => tagList.append(el('span', 'tag-chip', t)));
+              meta.append(tagList);
+            }
+            card.append(meta);
+            card.append(el('div', 'detail-body', post.body));
+
+            // AI Summary Action & Result Area
+            const actions = el('div', 'detail-actions');
+            const summaryBtn = el('button', 'btn btn-summary', 'AI 요약');
+            summaryBtn.type = 'button';
+            actions.append(summaryBtn);
+            card.append(actions);
+
+            const summaryArea = el('div');
+            summaryArea.setAttribute('aria-live', 'polite');
+            card.append(summaryArea);
+
+            summaryBtn.addEventListener('click', async () => {
+              summaryBtn.disabled = true;
+              summaryArea.replaceChildren(createLoadingBox('AI가 질문과 답변을 요약하고 있습니다...'));
+              try {
+                const res = await api.runAgent({
+                  request: 'summarize',
+                  post_id: post.id
+                });
+                const answerCard = el('div', 'answer-card');
+                answerCard.append(
+                  el('span', 'answer-label', 'AI 요약'),
+                  el('p', 'answer-text', res.answer)
+                );
+                summaryArea.replaceChildren(answerCard);
+              } catch (err) {
+                summaryArea.replaceChildren(
+                  createErrorBanner(err.message || 'AI 요약에 실패했습니다.')
+                );
+              } finally {
+                summaryBtn.disabled = false;
+              }
+            });
+
+            // Comments Section
+            const commentsSec = el('section', 'comments-section');
+            const commentsHeader = el('h2', 'comments-header');
+            commentsHeader.append(
+              el('span', '', '댓글'),
+              el('span', 'mono-num', String(post.comments.length))
+            );
+            commentsSec.append(commentsHeader);
+
+            const commentListWrap = el('div');
+            if (post.comments.length === 0) {
+              commentListWrap.append(createEmptyBox('아직 등록된 댓글이 없습니다.'));
+            } else {
+              const ul = el('ul', 'comment-list');
+              post.comments.forEach((c) => {
+                const li = el('li', 'comment-item');
+                const cMeta = el('div', 'comment-meta');
+                cMeta.append(
+                  el('span', 'comment-author', c.author),
+                  el('span', 'meta-dot', '·'),
+                  el('span', '', formatDate(c.created_at))
+                );
+                li.append(cMeta, el('p', 'comment-body', c.body));
+                ul.append(li);
+              });
+              commentListWrap.append(ul);
+            }
+            commentsSec.append(commentListWrap);
+
+            // Comment Form
+            const form = el('form', 'form-card');
+            const formError = el('div');
+
+            const authorField = el('div', 'field');
+            const authorLabel = el('label', '', '작성자');
+            authorLabel.htmlFor = 'comment-author';
+            const authorInput = el('input', 'input');
+            authorInput.id = 'comment-author';
+            authorInput.type = 'text';
+            authorInput.required = true;
+            authorInput.placeholder = '이름 또는 닉네임';
+            authorField.append(authorLabel, authorInput);
+
+            const bodyField = el('div', 'field');
+            const bodyLabel = el('label', '', '댓글 내용');
+            bodyLabel.htmlFor = 'comment-body';
+            const bodyInput = el('textarea', 'textarea textarea-sm');
+            bodyInput.id = 'comment-body';
+            bodyInput.required = true;
+            bodyInput.placeholder = '답변이나 의견을 남겨주세요.';
+            bodyField.append(bodyLabel, bodyInput);
+
+            const formActions = el('div', 'form-actions');
+            const submitBtn = el('button', 'btn btn-primary', '댓글 등록');
+            submitBtn.type = 'submit';
+            formActions.append(submitBtn);
+
+            form.append(formError, authorField, bodyField, formActions);
+            form.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              const author = authorInput.value.trim();
+              const body = bodyInput.value.trim();
+              if (!author || !body) return;
+
+              submitBtn.disabled = true;
+              formError.replaceChildren();
+              try {
+                await api.createComment(post.id, { author, body });
+                await loadDetail();
+              } catch (err) {
+                formError.replaceChildren(
+                  createErrorBanner(err.message || '댓글 등록에 실패했습니다.')
+                );
+                submitBtn.disabled = false;
+              }
+            });
+
+            commentsSec.append(form);
+            container.append(card, commentsSec);
+          } catch (err) {
+            container.replaceChildren(
+              createErrorBanner(err.message || '질문을 불러오지 못했습니다.', loadDetail)
+            );
+          }
+        }
+
+        await loadDetail();
+      }
+
+      /* =====================================================================
+         VIEW 3: WRITE POST (#/write)
+      ===================================================================== */
+      function renderWriteView() {
+        const section = el('section');
+        const back = el('a', 'back-link');
+        back.href = '#/posts';
+        back.append(createArrowLeftIcon(), el('span', '', '목록으로'));
+
+        const header = el('div', 'view-header');
+        header.append(el('h1', 'view-title', '질문 작성'));
+
+        const grid = el('div', 'split-grid');
+
+        // Left: Form
+        const form = el('form', 'form-card');
+        const formError = el('div');
+
+        const titleField = el('div', 'field');
+        const titleLabel = el('label', '', '제목');
+        titleLabel.htmlFor = 'post-title';
+        const titleInput = el('input', 'input');
+        titleInput.id = 'post-title';
+        titleInput.type = 'text';
+        titleInput.required = true;
+        titleInput.placeholder = '질문의 핵심을 한 줄로 적어주세요';
+        titleField.append(titleLabel, titleInput);
+
+        const authorField = el('div', 'field');
+        const authorLabel = el('label', '', '작성자');
+        authorLabel.htmlFor = 'post-author';
+        const authorInput = el('input', 'input');
+        authorInput.id = 'post-author';
+        authorInput.type = 'text';
+        authorInput.required = true;
+        authorInput.placeholder = '이름 또는 닉네임';
+        authorField.append(authorLabel, authorInput);
+
+        const tagsField = el('div', 'field');
+        const tagsLabel = el('label', '', '태그 (쉼표로 구분)');
+        tagsLabel.htmlFor = 'post-tags';
+        const tagsInput = el('input', 'input');
+        tagsInput.id = 'post-tags';
+        tagsInput.type = 'text';
+        tagsInput.placeholder = 'React, Next.js, TypeScript';
+        tagsField.append(tagsLabel, tagsInput);
+
+        const bodyField = el('div', 'field');
+        const bodyLabel = el('label', '', '내용');
+        bodyLabel.htmlFor = 'post-body';
+        const bodyInput = el('textarea', 'textarea');
+        bodyInput.id = 'post-body';
+        bodyInput.required = true;
+        bodyInput.placeholder = '문제 상황, 시도한 방법, 기대하는 결과를 자세히 적어주세요.';
+        bodyField.append(bodyLabel, bodyInput);
+
+        const actions = el('div', 'form-actions');
+        const checkBtn = el('button', 'btn btn-secondary', 'AI로 점검');
+        checkBtn.type = 'button';
+        const saveBtn = el('button', 'btn btn-primary', '저장');
+        saveBtn.type = 'submit';
+        actions.append(checkBtn, saveBtn);
+
+        form.append(formError, titleField, authorField, tagsField, bodyField, actions);
+
+        // Right: AI Check Result Area
+        const checkPanel = el('aside');
+        checkPanel.setAttribute('aria-live', 'polite');
+        const initialHint = el('div', 'board-panel');
+        initialHint.append(
+          el('h2', 'comments-header', 'AI 에이전트 점검'),
+          createEmptyBox('"AI로 점검"을 누르면 질문 개선 의견, 관련 질문, 사용된 도구를 확인할 수 있습니다.')
+        );
+        checkPanel.append(initialHint);
+
+        checkBtn.addEventListener('click', async () => {
+          const title = titleInput.value.trim();
+          const body = bodyInput.value.trim();
+          formError.replaceChildren();
+
+          if (!title && !body) {
+            formError.replaceChildren(
+              createErrorBanner('점검할 제목이나 내용을 먼저 입력해 주세요.')
+            );
+            return;
+          }
+
+          checkBtn.disabled = true;
+          checkPanel.replaceChildren(createLoadingBox('AI 에이전트가 질문을 점검하고 있습니다...'));
+
+          try {
+            const res = await api.runAgent({
+              request: 'check_draft',
+              title,
+              body
+            });
+
+            const resultWrap = el('div');
+            resultWrap.append(el('div', 'agent-box', res.answer));
+
+            if (Array.isArray(res.tools_used) && res.tools_used.length > 0) {
+              resultWrap.append(el('h3', 'agent-section-label', '사용된 도구'));
+              const toolsUl = el('ul', 'tools-list');
+              res.tools_used.forEach((tool) => {
+                const li = el('li', 'tool-chip', tool);
+                toolsUl.append(li);
+              });
+              resultWrap.append(toolsUl);
+            }
+
+            if (Array.isArray(res.sources) && res.sources.length > 0) {
+              resultWrap.append(
+                el('h3', 'agent-section-label', '관련 질문 ' + res.sources.length + '개'),
+                createSourceList(res.sources)
+              );
+            }
+
+            checkPanel.replaceChildren(resultWrap);
+          } catch (err) {
+            checkPanel.replaceChildren(
+              createErrorBanner(err.message || 'AI 점검에 실패했습니다.')
+            );
+          } finally {
+            checkBtn.disabled = false;
+          }
+        });
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = titleInput.value.trim();
+          const author = authorInput.value.trim();
+          const body = bodyInput.value.trim();
+          const tags = tagsInput.value.trim();
+
+          if (!title || !author || !body) return;
+
+          saveBtn.disabled = true;
+          formError.replaceChildren();
+          try {
+            const created = await api.createPost({ title, body, author, tags });
+            window.location.hash = created && created.id
+              ? '#/posts/' + encodeURIComponent(created.id)
+              : '#/posts';
+          } catch (err) {
+            formError.replaceChildren(
+              createErrorBanner(err.message || '질문 저장에 실패했습니다.')
+            );
+            saveBtn.disabled = false;
+          }
+        });
+
+        grid.append(form, checkPanel);
+        section.append(back, header, grid);
+        appEl.append(section);
+      }
+
+      /* =====================================================================
+         VIEW 4: AI ASSISTANT (#/assistant)
+      ===================================================================== */
+      function renderAssistantView() {
+        const section = el('section');
+        const header = el('div', 'view-header');
+        const titleWrap = el('div');
+        titleWrap.append(
+          el('h1', 'view-title', 'AI 어시스턴트'),
+          el('p', 'view-subtitle', '보드의 모든 질문과 답변을 검색하여 근거와 함께 답변합니다.')
+        );
+        header.append(titleWrap);
+
+        const promptForm = el('form', 'assistant-prompt-form');
+        const promptLabel = el('label', 'sr-only', '질문 입력');
+        promptLabel.htmlFor = 'assistant-question';
+        const promptInput = el('input', 'input');
+        promptInput.id = 'assistant-question';
+        promptInput.type = 'text';
+        promptInput.required = true;
+        promptInput.placeholder = '예: RSC에서 use client 디렉터리 구조는 어떻게 나누나요?';
+
+        const askBtn = el('button', 'btn btn-primary', '질문하기');
+        askBtn.type = 'submit';
+
+        promptForm.append(promptLabel, promptInput, askBtn);
+
+        const suggestions = [
+          'RSC에서 use client를 쓰는 방법은?',
+          'TypeScript 5.8 빌드 캐시 최적화 방법',
+          'Prisma 6 MySQL connection pool 설정'
+        ];
+        const suggestionWrap = el('div', 'suggestion-list');
+        suggestions.forEach((qText) => {
+          const chip = el('button', 'suggestion-chip', qText);
+          chip.type = 'button';
+          chip.addEventListener('click', () => {
+            promptInput.value = qText;
+            runQuestion(qText);
+          });
+          suggestionWrap.append(chip);
+        });
+
+        const resultArea = el('div');
+        resultArea.setAttribute('aria-live', 'polite');
+
+        async function runQuestion(question) {
+          const trimmed = question.trim();
+          if (!trimmed) return;
+
+          askBtn.disabled = true;
+          resultArea.replaceChildren(createLoadingBox('관련 질문을 검색하고 답변을 생성하고 있습니다...'));
+
+          try {
+            const res = await api.askRag(trimmed);
+            const wrap = el('div');
+
+            const answerCard = el('div', 'answer-card');
+            answerCard.append(
+              el('span', 'answer-label', 'AI의 답변'),
+              el('p', 'answer-text', res.answer)
+            );
+            wrap.append(answerCard);
+
+            if (Array.isArray(res.sources) && res.sources.length > 0) {
+              wrap.append(
+                el('h2', 'agent-section-label', '참고한 질문 ' + res.sources.length + '개'),
+                createSourceList(res.sources)
+              );
+            } else {
+              wrap.append(
+                el('h2', 'agent-section-label', '참고한 질문'),
+                createEmptyBox('참고할 만한 기존 질문이 없습니다.')
+              );
+            }
+
+            resultArea.replaceChildren(wrap);
+          } catch (err) {
+            resultArea.replaceChildren(
+              createErrorBanner(err.message || '답변 생성에 실패했습니다.', () => runQuestion(trimmed))
+            );
+          } finally {
+            askBtn.disabled = false;
+          }
+        }
+
+        promptForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          runQuestion(promptInput.value);
+        });
+
+        section.append(header, promptForm, suggestionWrap, resultArea);
+        appEl.append(section);
+      }
+
+      /* =====================================================================
+         INIT
+      ===================================================================== */
+      window.addEventListener('hashchange', renderRoute);
+      renderRoute();
+    })();
+  </script>
+</body>
+</html>

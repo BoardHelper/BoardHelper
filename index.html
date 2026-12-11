@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build — 커뮤니티 Q&amp;A &amp; AI 어시스턴트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-nav">
+      <a href="#/posts" class="brand" aria-label="Build 홈으로 이동">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#111111"/>
+          <path d="M9 7.5H15.2C17.2 7.5 18.6 8.7 18.6 10.6C18.6 12 17.7 13.1 16.4 13.5C18.1 13.9 19.2 15.2 19.2 16.9C19.2 19.1 17.6 20.5 15.3 20.5H9V7.5ZM11.6 12.7H14.8C15.6 12.7 16.1 12.2 16.1 11.4C16.1 10.6 15.6 10 14.8 10H11.6V12.7ZM11.6 18H15C16 18 16.6 17.4 16.6 16.5C16.6 15.6 16 15 15 15H11.6V18Z" fill="#ffffff"/>
+        </svg>
+        <span>Build</span>
+        <span class="beta-pill">베타</span>
+      </a>
+
+      <nav class="nav-group" aria-label="주요 메뉴">
+        <div class="nav-links">
+          <a href="#/posts" class="nav-link" data-nav="posts">
+            <span class="active-dot" hidden></span>
+            <span>커뮤니티 Q&amp;A</span>
+          </a>
+          <a href="#/assistant" class="nav-link" data-nav="assistant">
+            <span class="active-dot" hidden></span>
+            <span>AI 어시스턴트</span>
+          </a>
+        </div>
+        <a href="#/write" class="btn btn-primary" data-nav="write">질문 작성</a>
+      </nav>
+    </header>
+
+    <main id="app" aria-live="polite"></main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
