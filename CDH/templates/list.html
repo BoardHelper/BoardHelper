@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}게시글 목록 - 정글 게시판{% endblock %}
+
+{% block content %}
+<div class="level">
+  <div class="level-left">
+    <h1 class="title">게시글 목록</h1>
+  </div>
+  <div class="level-right">
+    <a class="button is-primary" href="/write">글쓰기</a>
+  </div>
+</div>
+
+<form id="search-form" class="field has-addons">
+  <div class="control is-expanded">
+    <input id="search-input" class="input" type="text" placeholder="제목·본문 검색">
+  </div>
+  <div class="control">
+    <button class="button is-info" type="submit">검색</button>
+  </div>
+</form>
+
+<div id="tag-filter" class="tags mb-4"></div>
+
+<div class="table-container">
+  <table class="table is-fullwidth is-hoverable">
+    <thead>
+      <tr>
+        <th>제목</th>
+        <th class="col-author">작성자</th>
+        <th>태그</th>
+        <th class="col-date">작성일</th>
+      </tr>
+    </thead>
+    <tbody id="post-rows">
+      <tr><td colspan="4" class="has-text-grey">불러오는 중...</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/list.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}게시글 - 정글 게시판{% endblock %}
+
+{% block content %}
+<div id="post-detail" data-post-id="{{ post_id }}">
+  <p class="has-text-grey">불러오는 중...</p>
+</div>
+
+<div id="post-loaded" class="is-hidden">
+  <article class="box">
+    <h1 id="post-title" class="title is-4"></h1>
+    <p class="post-meta has-text-grey mb-3">
+      <span id="post-author"></span> · <span id="post-date"></span>
+    </p>
+    <div id="post-tags" class="tags mb-4"></div>
+    <div id="post-body" class="post-body content"></div>
+
+    <div class="mt-5">
+      <button id="summary-btn" class="button is-link is-light">✨ AI 요약</button>
+    </div>
+    <div id="summary-box" class="notification is-link is-light mt-3 is-hidden"></div>
+  </article>
+
+  <section class="box">
+    <h2 class="title is-5">댓글 <span id="comment-count" class="has-text-grey"></span></h2>
+    <div id="comment-list"></div>
+
+    <form id="comment-form" class="mt-4">
+      <div class="field">
+        <div class="control">
+          <input id="comment-author" class="input" type="text" placeholder="작성자 (비우면 익명)" maxlength="30">
+        </div>
+      </div>
+      <div class="field">
+        <div class="control">
+          <textarea id="comment-body" class="textarea" rows="3" placeholder="댓글을 입력하세요" maxlength="1000"></textarea>
+        </div>
+      </div>
+      <p id="comment-error" class="help is-danger"></p>
+      <button class="button is-primary" type="submit">댓글 작성</button>
+    </form>
+  </section>
+
+  <a class="button is-light" href="/">← 목록으로</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/detail.js') }}"></script>
+{% endblock %}

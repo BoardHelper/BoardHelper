@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}글쓰기 - 정글 게시판{% endblock %}
+
+{% block content %}
+<h1 class="title">게시글 작성</h1>
+
+<form id="write-form" class="box">
+  <div class="field">
+    <label class="label" for="title">제목</label>
+    <div class="control">
+      <input id="title" class="input" type="text" maxlength="100" placeholder="제목을 입력하세요">
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="label" for="author">작성자</label>
+    <div class="control">
+      <input id="author" class="input" type="text" maxlength="30" placeholder="비우면 익명">
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="label" for="body">본문</label>
+    <div class="control">
+      <textarea id="body" class="textarea" rows="10" maxlength="5000" placeholder="질문이나 내용을 입력하세요"></textarea>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="label" for="tags">태그</label>
+    <div class="control">
+      <input id="tags" class="input" type="text" placeholder="쉼표로 구분 (예: 운영체제, 프로세스, 스레드)">
+    </div>
+    <p class="help">최대 5개</p>
+  </div>
+
+  <p id="write-error" class="help is-danger mb-3"></p>
+
+  <div class="buttons">
+    <button id="ai-check-btn" class="button is-link is-light" type="button">🤖 AI로 점검</button>
+    <button class="button is-primary" type="submit">저장</button>
+  </div>
+</form>
+
+<div id="ai-check-box" class="notification is-link is-light is-hidden"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/write.js') }}"></script>
+{% endblock %}

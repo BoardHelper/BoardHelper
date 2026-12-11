@@ -1,0 +1,48 @@
+@base = http://localhost:5000
+
+### 게시글 목록
+GET {{base}}/api/posts
+
+### 검색 + 태그 필터
+GET {{base}}/api/posts?q=문맥&tag=운영체제
+
+### 태그 목록
+GET {{base}}/api/tags
+
+### 게시글 상세 (id는 목록 응답에서 복사)
+GET {{base}}/api/posts/REPLACE_ID
+
+### 게시글 작성
+POST {{base}}/api/posts
+Content-Type: application/json
+
+{
+  "title": "프로세스와 스레드의 문맥 교환 비용",
+  "body": "프로세스와 스레드 차이를 공부했는데 문맥 교환 비용이 아직 헷갈립니다.",
+  "author": "student99",
+  "tags": "운영체제, 문맥교환"
+}
+
+### 게시글 작성 - 검증 실패 (400)
+POST {{base}}/api/posts
+Content-Type: application/json
+
+{ "title": "", "body": "본문만" }
+
+### 댓글 작성
+POST {{base}}/api/posts/REPLACE_ID/comments
+Content-Type: application/json
+
+{ "author": "student02", "body": "좋은 질문이에요." }
+
+### RAG (아직 501)
+POST {{base}}/api/rag/ask
+Content-Type: application/json
+
+{ "question": "프로세스와 스레드 차이를 설명한 글을 찾아줘" }
+
+### Agent (아직 501)
+POST {{base}}/api/agent/run
+Content-Type: application/json
+
+{ "request": "이 질문을 새 글로 올려도 될까?" }
